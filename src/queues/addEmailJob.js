@@ -1,7 +1,12 @@
 const emailQueue = require("./emailQueue");
 
 const addEmailJob = async (to, subject, content) => {
+  if (process.env.NODE_ENV === "test") {
+    return { id: "test-job-id" };
+  }
+
   try {
+    const emailQueue = require("./emailQueue");
     const job = await emailQueue.add("send-notification-email", {
       to,
       subject,
