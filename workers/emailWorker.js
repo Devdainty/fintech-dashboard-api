@@ -2,8 +2,8 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const { Worker } = require("bullmq");
-const redisConnection = require("../config/redis");
-const { sendEmail } = require("../services/emailService");
+const redisConnection = require("../src/config/redis");
+const { sendEmail } = require("../src/services/emailService");
 
 console.log("Initializing Fintech Email Worker...");
 
