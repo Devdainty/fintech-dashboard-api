@@ -2,6 +2,7 @@ const User = require("../models/User");
 const Transaction = require("../models/Transaction");
 const logger = require("../config/logger");
 const { trackEvent } = require("../services/analyticsService");
+const addEmailJob = require("../queues/addEmailJob");
 
 exports.makeTransaction = async (req, res) => {
   try {
@@ -79,7 +80,7 @@ exports.makeTransaction = async (req, res) => {
       newBalance = user.balance + amount;
     }
 
-    // Update user balance
+    // Update user balance in database
     user.balance = newBalance;
     await user.save();
 
@@ -106,6 +107,13 @@ exports.makeTransaction = async (req, res) => {
     // Records analytics event
     await trackEvent("TRANSACTION_CREATED", user._id);
 
+    addEmailJob(
+      user.email,
+      `Transaction Alert: ₦${amount.toLocaleString()} ${type.toUpperCase()}`,
+      `Hello ${user.username}, your account has been <strong>${type.toUpperCase()}ED</strong> with <strong>₦${amount.toLocaleString()}</strong>. Your new balance is <strong>₦${newBalance.toLocaleString()}</strong>.`,
+    );
+
+    // Fast HTTP 201 response back to the client
     res.status(201).json({
       success: true,
       message: `${type.toUpperCase()} transaction successful!`,
